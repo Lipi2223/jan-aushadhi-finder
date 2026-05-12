@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jan-Aushadhi Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a4a;
+    --green-light: #25a867;
+    --green-pale: #e8f5ee;
+    --saffron: #f47c20;
+    --saffron-light: #fff3e8;
+    --blue: #1a5f9e;
+    --blue-pale: #e8f0fb;
+    --red: #d32f2f;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a2340;
+    --muted: #6b7280;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(26,122,74,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(135deg, #1a7a4a 0%, #25a867 100%);
+    padding: 18px 20px 14px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(26,122,74,0.25);
+  }
+  .topbar .logo {
+    width: 38px; height: 38px; background: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .topbar h1 { color: #fff; font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .topbar p { color: rgba(255,255,255,0.8); font-size: 11px; }
+  .topbar-right { margin-left: auto; }
+  .notif-btn {
+    background: rgba(255,255,255,0.18); border: none; border-radius: 50%;
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: #fff; position: relative;
+  }
+  .notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--saffron); border-radius: 50%; border: 2px solid var(--green); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; background: #fff; border-bottom: 1px solid var(--border);
+    position: sticky; top: 70px; z-index: 99;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .nav-tab {
+    flex: 1; padding: 10px 4px 8px; text-align: center; cursor: pointer;
+    border: none; background: none; font-family: 'DM Sans', sans-serif;
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    border-bottom: 3px solid transparent; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-tab .tab-icon { font-size: 19px; }
+  .nav-tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 700; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 16px; animation: fadeUp 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SEARCH SCREEN */
+  .search-box {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+    border: 2px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--green-light); }
+  .search-box input {
+    flex: 1; border: none; outline: none; font-size: 16px;
+    font-family: 'DM Sans', sans-serif; color: var(--text); background: none;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  }
+
+  /* MEDICINE CARD */
+  .medicine-card {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-bottom: 12px; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s;
+  }
+  .medicine-card:hover, .medicine-card.selected { border-color: var(--green-light); transform: translateY(-1px); }
+  .medicine-card .med-name { font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; color: var(--text); }
+  .medicine-card .med-generic { font-size: 13px; color: var(--green); font-weight: 600; margin: 4px 0 10px; }
+  .price-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .price-badge {
+    padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+  }
+  .price-branded { background: #fce8e8; color: var(--red); }
+  .price-generic { background: var(--green-pale); color: var(--green); }
+  .savings-badge {
+    background: var(--saffron-light); color: var(--saffron);
+    padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    margin-left: auto; font-family: 'Nunito', sans-serif;
+  }
+  .med-category { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .vs-arrow { font-size: 13px; color: var(--muted); }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px; margin-bottom: 16px; display: none;
+    border-left: 5px solid var(--green);
+    animation: fadeUp 0.2s ease;
+  }
+  .detail-panel.show { display: block; }
+  .detail-title { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 12px; }
+  .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--muted); font-weight: 500; }
+  .detail-val { font-weight: 700; color: var(--text); text-align: right; }
+  .big-savings {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    color: #fff; border-radius: 12px; padding: 14px;
+    text-align: center; margin-top: 12px;
+    font-family: 'Nunito', sans-serif;
+  }
+  .big-savings .amount { font-size: 28px; font-weight: 900; }
+  .big-savings .label { font-size: 12px; opacity: 0.9; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
+    color: var(--text); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title span.pill {
+    background: var(--green-pale); color: var(--green);
+    padding: 2px 10px; border-radius: 20px; font-size: 12px;
+  }
+
+  /* STORE LOCATOR */
+  .map-placeholder {
+    background: linear-gradient(135deg, #dff0e8 0%, #c8e6d5 100%);
+    border-radius: var(--radius); height: 200px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 16px; position: relative; overflow: hidden; cursor: pointer;
+    border: 2px dashed var(--green-light);
+  }
+  .map-placeholder:hover { background: linear-gradient(135deg, #c8e6d5, #a8d9bf); }
+  .map-placeholder .map-icon { font-size: 48px; margin-bottom: 8px; }
+  .map-placeholder p { font-size: 14px; color: var(--green); font-weight: 600; }
+  .map-placeholder small { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .map-pins { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+  .map-pin { position: absolute; font-size: 22px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+  .store-card {
+    background: #fff; border-radius: var(--radius); padding: 14px 16px;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+    display: flex; gap: 14px; align-items: flex-start;
+    border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+  }
+  .store-card:hover { border-color: var(--green-light); transform: translateX(2px); }
+  .store-icon {
+    width: 44px; height: 44px; background: var(--green-pale);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .store-name { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; }
+  .store-addr { font-size: 12px; color: var(--muted); margin: 3px 0; }
+  .store-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+  .badge-open { background: var(--green-pale); color: var(--green); padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-dist { background: var(--blue-pale); color: var(--blue); padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-closed { background: #fce8e8; color: var(--red); padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .stock-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .stock-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .in-stock { background: var(--green-light); }
+  .out-stock { background: var(--red); }
+  .stock-label { font-size: 12px; color: var(--muted); }
+
+  /* REMINDERS */
+  .reminder-card {
+    background: #fff; border-radius: var(--radius); padding: 16px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--green); transition: all 0.2s;
+  }
+  .reminder-card.missed { border-left-color: var(--red); }
+  .reminder-card.upcoming { border-left-color: var(--saffron); }
+  .reminder-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .reminder-med { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; }
+  .reminder-time { font-size: 20px; font-weight: 800; color: var(--green); font-family: 'Nunito', sans-serif; }
+  .reminder-detail { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .reminder-pills { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .reminder-tag { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .tag-daily { background: var(--green-pale); color: var(--green); }
+  .tag-streak { background: var(--saffron-light); color: var(--saffron); }
+  .tag-refill { background: var(--blue-pale); color: var(--blue); }
+  .tag-missed { background: #fce8e8; color: var(--red); }
+  .check-btn {
+    background: var(--green); color: #fff; border: none; border-radius: 8px;
+    padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+  }
+  .check-btn:hover { background: var(--green-light); }
+  .check-btn.done { background: #ccc; cursor: not-allowed; }
+
+  /* ADD REMINDER FORM */
+  .add-form {
+    background: #fff; border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+    border: 2px dashed var(--border); transition: border-color 0.2s;
+    display: none;
+  }
+  .add-form.show { display: block; }
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    width: 100%; border: 2px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s; color: var(--text);
+    background: #fff;
+  }
+  .form-input:focus { border-color: var(--green-light); }
+  .form-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .submit-btn {
+    width: 100%; background: var(--green); color: #fff; border: none;
+    border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: 'Nunito', sans-serif; letter-spacing: 0.3px;
+    transition: background 0.2s;
+  }
+  .submit-btn:hover { background: var(--green-light); }
+  .add-toggle-btn {
+    width: 100%; background: var(--green-pale); color: var(--green);
+    border: 2px dashed var(--green-light); border-radius: 12px; padding: 12px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; margin-bottom: 14px; transition: all 0.2s;
+  }
+  .add-toggle-btn:hover { background: #d0ead9; }
+
+  /* SAVINGS DASHBOARD */
+  .savings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: #fff; border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .stat-card .stat-val { font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 900; }
+  .stat-card .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-card.green .stat-val { color: var(--green); }
+  .stat-card.orange .stat-val { color: var(--saffron); }
+  .stat-card.blue .stat-val { color: var(--blue); }
+  .stat-card.red .stat-val { color: var(--red); }
+
+  .progress-card { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+  .progress-bar { background: var(--border); border-radius: 20px; height: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--green), var(--green-light)); transition: width 0.8s ease; }
+
+  /* HOME HERO */
+  .hero-card {
+    background: linear-gradient(135deg, #1a7a4a 0%, #25a867 60%, #f47c20 100%);
+    border-radius: var(--radius); padding: 22px 20px; margin-bottom: 16px;
+    color: #fff; position: relative; overflow: hidden;
+  }
+  .hero-card::before { content: '💊'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 64px; opacity: 0.18; }
+  .hero-card h2 { font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .hero-card p { font-size: 13px; opacity: 0.9; line-height: 1.5; }
+  .hero-card .hero-btn {
+    display: inline-block; margin-top: 14px; background: rgba(255,255,255,0.22);
+    border: 2px solid rgba(255,255,255,0.5); color: #fff; padding: 8px 18px;
+    border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: background 0.2s;
+  }
+  .hero-card .hero-btn:hover { background: rgba(255,255,255,0.35); }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .quick-card {
+    background: #fff; border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow); cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    border: 2px solid transparent;
+  }
+  .quick-card:hover { border-color: var(--green-light); transform: translateY(-2px); }
+  .quick-card .qc-icon { font-size: 28px; }
+  .quick-card .qc-title { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; }
+  .quick-card .qc-desc { font-size: 11px; color: var(--muted); }
+
+  /* CHIPS / FILTER */
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 14px; border-radius: 20px; border: 2px solid var(--border);
+    background: #fff; color: var(--muted); font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; font-weight: 600; }
+  .empty-state small { font-size: 13px; display: block; margin-top: 6px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--green); color: #fff; padding: 12px 22px; border-radius: 30px;
+    font-size: 14px; font-weight: 600; z-index: 9999; transition: transform 0.3s ease;
+    box-shadow: 0 6px 24px rgba(26,122,74,0.35); white-space: nowrap;
+    font-family: 'Nunito', sans-serif;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* BOTTOM PADDING */
+  .screen { padding-bottom: 24px; }
+
+  /* STOCK REQUEST */
+  .stock-req-card {
+    background: #fff; border-radius: var(--radius); padding: 16px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .stock-req-card h3 { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+
+  /* PULSE ANIMATION */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .loading { animation: pulse 1.5s infinite; color: var(--muted); text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">🏥</div>
+  <div>
+    <h1>Jan-Aushadhi</h1>
+    <p>Generic Medicine Finder</p>
+  </div>
+  <div class="topbar-right">
+    <button class="notif-btn" onclick="showToast('2 reminders due today!')">
+      🔔
+      <span class="notif-dot"></span>
+    </button>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('home')" id="tab-home">
+    <span class="tab-icon">🏠</span>Home
+  </button>
+  <button class="nav-tab" onclick="switchTab('search')" id="tab-search">
+    <span class="tab-icon">🔍</span>Search
+  </button>
+  <button class="nav-tab" onclick="switchTab('stores')" id="tab-stores">
+    <span class="tab-icon">📍</span>Stores
+  </button>
+  <button class="nav-tab" onclick="switchTab('reminders')" id="tab-reminders">
+    <span class="tab-icon">⏰</span>Reminders
+  </button>
+  <button class="nav-tab" onclick="switchTab('savings')" id="tab-savings">
+    <span class="tab-icon">💰</span>Savings
+  </button>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <div class="hero-card">
+    <h2>Save Up to 90% on Medicines 💊</h2>
+    <p>Generic medicines work exactly the same as branded ones — same salt, same effect, fraction of the price.</p>
+    <div class="hero-btn" onclick="switchTab('search')">Search Generic Now →</div>
+  </div>
+
+  <div class="section-title">Quick Actions</div>
+  <div class="quick-grid">
+    <div class="quick-card" onclick="switchTab('search')">
+      <div class="qc-icon">🔍</div>
+      <div class="qc-title">Medicine Search</div>
+      <div class="qc-desc">Find generics instantly</div>
+    </div>
+    <div class="quick-card" onclick="switchTab('stores')">
+      <div class="qc-icon">🗺️</div>
+      <div class="qc-title">Nearby Stores</div>
+      <div class="qc-desc">Kendras within 10km</div>
+    </div>
+    <div class="quick-card" onclick="switchTab('reminders')">
+      <div class="qc-icon">⏰</div>
+      <div class="qc-title">Reminders</div>
+      <div class="qc-desc">Never miss a dose</div>
+    </div>
+    <div class="quick-card" onclick="switchTab('savings')">
+      <div class="qc-icon">💰</div>
+      <div class="qc-title">My Savings</div>
+      <div class="qc-desc">Track total savings</div>
+    </div>
+  </div>
+
+  <div class="section-title">⚡ Popular Searches Today</div>
+  <div class="chips">
+    <div class="chip active">Paracetamol</div>
+    <div class="chip">Metformin</div>
+    <div class="chip">Atorvastatin</div>
+    <div class="chip">Omeprazole</div>
+    <div class="chip">Amlodipine</div>
+    <div class="chip">Cetirizine</div>
+  </div>
+
+  <div class="section-title">📢 Did You Know?</div>
+  <div class="store-card" style="border-left: 4px solid var(--saffron);">
+    <div class="store-icon" style="background: var(--saffron-light);">💡</div>
+    <div>
+      <div class="store-name" style="color: var(--saffron);">Generic ≠ Low Quality</div>
+      <div class="store-addr">Generic medicines contain the same active ingredients as branded medicines and are approved by CDSCO. They undergo the same safety and efficacy tests.</div>
+    </div>
+  </div>
+  <div class="store-card" style="border-left: 4px solid var(--blue);">
+    <div class="store-icon" style="background: var(--blue-pale);">🏛️</div>
+    <div>
+      <div class="store-name" style="color: var(--blue);">Government Initiative</div>
+      <div class="store-addr">Jan-Aushadhi stores are opened by the Government of India under PMBJP scheme to provide quality generic medicines at affordable prices.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH SCREEN -->
+<div class="screen" id="screen-search">
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Search branded or generic name..." oninput="handleSearch()" autocomplete="off">
+    <button class="search-btn" onclick="handleSearch()">Search</button>
+  </div>
+
+  <div class="chips" id="categoryChips">
+    <div class="chip active" onclick="filterCategory('all', this)">All</div>
+    <div class="chip" onclick="filterCategory('pain', this)">Pain</div>
+    <div class="chip" onclick="filterCategory('diabetes', this)">Diabetes</div>
+    <div class="chip" onclick="filterCategory('cardiac', this)">Cardiac</div>
+    <div class="chip" onclick="filterCategory('gastro', this)">Gastro</div>
+    <div class="chip" onclick="filterCategory('allergy', this)">Allergy</div>
+    <div class="chip" onclick="filterCategory('antibiotic', this)">Antibiotic</div>
+  </div>
+
+  <div id="detailPanel" class="detail-panel"></div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- STORES SCREEN -->
+<div class="screen" id="screen-stores">
+  <div class="search-box">
+    <span>📍</span>
+    <input type="text" id="storeSearch" placeholder="Search by area or pincode..." oninput="filterStores()" autocomplete="off">
+  </div>
+
+  <div class="map-placeholder" onclick="showToast('Opening maps for directions...')">
+    <div class="map-pins">
+      <div class="map-pin" style="left:30%;top:25%;animation-delay:0s">📍</div>
+      <div class="map-pin" style="left:55%;top:40%;animation-delay:0.4s">📍</div>
+      <div class="map-pin" style="left:70%;top:20%;animation-delay:0.8s">📍</div>
+      <div class="map-pin" style="left:20%;top:60%;animation-delay:0.2s">📍</div>
+      <div class="map-pin" style="left:45%;top:65%;animation-delay:0.6s">📍</div>
+    </div>
+    <div class="map-icon">🗺️</div>
+    <p>Tap to Open Live Map</p>
+    <small>Showing stores within 10 km</small>
+  </div>
+
+  <div class="chips">
+    <div class="chip active" onclick="filterStoreStatus('all', this)">All Stores</div>
+    <div class="chip" onclick="filterStoreStatus('open', this)">Open Now</div>
+    <div class="chip" onclick="filterStoreStatus('nearby', this)">Nearby (3km)</div>
+    <div class="chip" onclick="filterStoreStatus('stock', this)">In Stock</div>
+  </div>
+
+  <div class="section-title">Jan-Aushadhi Kendras <span class="pill" id="storeCount">8 found</span></div>
+  <div id="storeList"></div>
+</div>
+
+<!-- REMINDERS SCREEN -->
+<div class="screen" id="screen-reminders">
+  <button class="add-toggle-btn" onclick="toggleAddForm()">
+    ➕ Add New Reminder
+  </button>
+
+  <div class="add-form" id="addForm">
+    <div class="section-title">📝 New Medicine Reminder</div>
+    <div class="form-row">
+      <label class="form-label">Medicine Name</label>
+      <input type="text" class="form-input" id="r-med" placeholder="e.g., Metformin 500mg">
+    </div>
+    <div class="form-row-grid">
+      <div class="form-row">
+        <label class="form-label">Time</label>
+        <input type="time" class="form-input" id="r-time" value="08:00">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Frequency</label>
+        <select class="form-input" id="r-freq">
+          <option>Once Daily</option>
+          <option>Twice Daily</option>
+          <option>Thrice Daily</option>
+          <option>Weekly</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-grid">
+      <div class="form-row">
+        <label class="form-label">Qty Left</label>
+        <input type="number" class="form-input" id="r-qty" placeholder="30" min="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Dose</label>
+        <input type="text" class="form-input" id="r-dose" placeholder="1 tablet">
+      </div>
+    </div>
+    <button class="submit-btn" onclick="addReminder()">✅ Set Reminder</button>
+  </div>
+
+  <div class="section-title">Today's Medicines</div>
+  <div id="reminderList"></div>
+</div>
+
+<!-- SAVINGS SCREEN -->
+<div class="screen" id="screen-savings">
+  <div class="savings-grid">
+    <div class="stat-card green">
+      <div class="stat-val" id="totalSaved">₹2,480</div>
+      <div class="stat-label">Total Saved</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-val" id="totalMeds">14</div>
+      <div class="stat-label">Generics Used</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-val">87%</div>
+      <div class="stat-label">Avg. Saving</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-val">₹310</div>
+      <div class="stat-label">This Month</div>
+    </div>
+  </div>
+
+  <div class="section-title">Monthly Progress</div>
+  <div class="progress-card">
+    <div class="progress-label">
+      <span>Paracetamol savings</span>
+      <span>₹240 / ₹300</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 80%;"></div></div>
+  </div>
+  <div class="progress-card">
+    <div class="progress-label">
+      <span>Metformin savings</span>
+      <span>₹560 / ₹600</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 93%;"></div></div>
+  </div>
+  <div class="progress-card">
+    <div class="progress-label">
+      <span>Atorvastatin savings</span>
+      <span>₹380 / ₹500</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 76%;"></div></div>
+  </div>
+  <div class="progress-card">
+    <div class="progress-label">
+      <span>Omeprazole savings</span>
+      <span>₹200 / ₹250</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 80%;"></div></div>
+  </div>
+
+  <div class="section-title">💸 Savings History</div>
+  <div id="savingsHistory"></div>
+
+  <div class="hero-card" style="margin-top: 16px;">
+    <h2>🌟 You're a Smart Saver!</h2>
+    <p>By choosing Jan-Aushadhi generics, you've saved enough for <strong>8 days of groceries</strong> this month. Keep it up!</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const medicines = [
+  { id:1, brand:'Crocin', generic:'Paracetamol 500mg', salt:'Paracetamol', brandPrice:35, genericPrice:3, category:'pain', uses:'Fever, Headache, Body Pain' },
+  { id:2, brand:'Dolo 650', generic:'Paracetamol 650mg', salt:'Paracetamol', brandPrice:30, genericPrice:4, category:'pain', uses:'Fever, Pain Relief' },
+  { id:3, brand:'Combiflam', generic:'Ibuprofen + Paracetamol', salt:'Ibuprofen+Paracetamol', brandPrice:45, genericPrice:7, category:'pain', uses:'Pain, Inflammation, Fever' },
+  { id:4, brand:'Glycomet', generic:'Metformin 500mg', salt:'Metformin HCl', brandPrice:85, genericPrice:12, category:'diabetes', uses:'Type 2 Diabetes' },
+  { id:5, brand:'Glucophage', generic:'Metformin 850mg', salt:'Metformin HCl', brandPrice:110, genericPrice:15, category:'diabetes', uses:'Blood Sugar Control' },
+  { id:6, brand:'Januvia', generic:'Sitagliptin 100mg', salt:'Sitagliptin', brandPrice:420, genericPrice:48, category:'diabetes', uses:'Type 2 Diabetes' },
+  { id:7, brand:'Atorva', generic:'Atorvastatin 10mg', salt:'Atorvastatin', brandPrice:160, genericPrice:18, category:'cardiac', uses:'High Cholesterol' },
+  { id:8, brand:'Lipitor', generic:'Atorvastatin 20mg', salt:'Atorvastatin', brandPrice:210, genericPrice:22, category:'cardiac', uses:'Heart Disease Prevention' },
+  { id:9, brand:'Amlip', generic:'Amlodipine 5mg', salt:'Amlodipine', brandPrice:75, genericPrice:8, category:'cardiac', uses:'Hypertension, Angina' },
+  { id:10, brand:'Prilosec', generic:'Omeprazole 20mg', salt:'Omeprazole', brandPrice:90, genericPrice:10, category:'gastro', uses:'Acidity, GERD, Ulcers' },
+  { id:11, brand:'Pan-D', generic:'Pantoprazole 40mg', salt:'Pantoprazole', brandPrice:95, genericPrice:9, category:'gastro', uses:'Acid Reflux, Gastritis' },
+  { id:12, brand:'Rantac', generic:'Ranitidine 150mg', salt:'Ranitidine', brandPrice:28, genericPrice:4, category:'gastro', uses:'Acidity, Heartburn' },
+  { id:13, brand:'Allegra', generic:'Fexofenadine 120mg', salt:'Fexofenadine', brandPrice:120, genericPrice:15, category:'allergy', uses:'Allergic Rhinitis, Urticaria' },
+  { id:14, brand:'Cetrizine', generic:'Cetirizine 10mg', salt:'Cetirizine', brandPrice:22, genericPrice:3, category:'allergy', uses:'Allergy, Itching, Runny Nose' },
+  { id:15, brand:'Augmentin', generic:'Amoxicillin+Clavulanic 625mg', salt:'Amox+Clav', brandPrice:180, genericPrice:28, category:'antibiotic', uses:'Bacterial Infections' },
+  { id:16, brand:'Azithral', generic:'Azithromycin 500mg', salt:'Azithromycin', brandPrice:95, genericPrice:14, category:'antibiotic', uses:'Respiratory, Skin Infections' },
+  { id:17, brand:'Cipla Cipro', generic:'Ciprofloxacin 500mg', salt:'Ciprofloxacin', brandPrice:60, genericPrice:9, category:'antibiotic', uses:'UTI, Typhoid, Infections' },
+  { id:18, brand:'Thyronorm', generic:'Levothyroxine 50mcg', salt:'Levothyroxine', brandPrice:55, genericPrice:8, category:'other', uses:'Hypothyroidism' },
+  { id:19, brand:'Telma', generic:'Telmisartan 40mg', salt:'Telmisartan', brandPrice:130, genericPrice:14, category:'cardiac', uses:'Hypertension' },
+  { id:20, brand:'Losartan', generic:'Losartan 50mg', salt:'Losartan Potassium', brandPrice:95, genericPrice:11, category:'cardiac', uses:'Hypertension, Heart Failure' },
+];
+
+const stores = [
+  { id:1, name:'PMBJK Kendra - Rajajinagar', addr:'15 Mysore Road, Rajajinagar, Bengaluru - 560010', dist:'0.8 km', open:true, phone:'080-23456789', time:'9AM - 9PM', inStock:['Paracetamol','Metformin','Omeprazole','Atorvastatin'] },
+  { id:2, name:'Jan-Aushadhi Store - Malleswaram', addr:'3rd Cross, Sampige Road, Malleswaram - 560003', dist:'1.4 km', open:true, phone:'080-23112233', time:'8AM - 8PM', inStock:['Paracetamol','Cetirizine','Ibuprofen','Amlodipine'] },
+  { id:3, name:'Pradhan Mantri Kendra - Yeshwantpur', addr:'Near BMTC Depot, Tumkur Road, Yeshwantpur - 560022', dist:'2.1 km', open:false, phone:'080-23445566', time:'9AM - 7PM', inStock:['Azithromycin','Atorvastatin'] },
+  { id:4, name:'Generic Med Store - Vijaynagar', addr:'1st Main, 100 Feet Road, Vijaynagar - 560040', dist:'2.8 km', open:true, phone:'080-23221100', time:'8:30AM - 9PM', inStock:['Metformin','Pantoprazole','Levothyroxine'] },
+  { id:5, name:'PMBJK Kendra - Basaveshwaranagar', addr:'BEL Circle, Nagasandra Road - 560079', dist:'3.3 km', open:true, phone:'080-28441100', time:'9AM - 8PM', inStock:['Paracetamol','Cetirizine','Amoxicillin'] },
+  { id:6, name:'Arogya Aushadhi Kendra - Seshadripuram', addr:'Near Seshadripuram College, Bengaluru - 560020', dist:'4.0 km', open:false, phone:'080-23360022', time:'10AM - 6PM', inStock:['Ciprofloxacin','Fexofenadine'] },
+  { id:7, name:'Jan Sewa Medicine Store - Hebbal', addr:'Hebbal Flyover Road, Near KEB Office - 560024', dist:'5.6 km', open:true, phone:'080-23673344', time:'8AM - 10PM', inStock:['Metformin','Telmisartan','Losartan','Paracetamol'] },
+  { id:8, name:'PMBJK Store - Mathikere', addr:'9th Main, Mathikere Extension - 560054', dist:'7.2 km', open:true, phone:'080-23541122', time:'9AM - 9PM', inStock:['Ranitidine','Atorvastatin','Paracetamol'] },
+];
+
+const reminders = [
+  { id:1, med:'Metformin 500mg', time:'08:00', freq:'Twice Daily', dose:'1 tablet', qty:28, streak:14, done:false, status:'active' },
+  { id:2, med:'Atorvastatin 10mg', time:'09:30', freq:'Once Daily', dose:'1 tablet', qty:20, streak:7, done:false, status:'active' },
+  { id:3, med:'Amlodipine 5mg', time:'07:00', freq:'Once Daily', dose:'1 tablet', qty:5, streak:30, done:true, status:'active' },
+  { id:4, med:'Omeprazole 20mg', time:'19:00', freq:'Once Daily', dose:'1 capsule', qty:12, streak:5, done:false, status:'upcoming' },
+];
+
+const savingsHistory = [
+  { med:'Paracetamol (10 strips)', branded:350, generic:30, saved:320 },
+  { med:'Metformin (3 months)', branded:765, generic:108, saved:657 },
+  { med:'Atorvastatin (2 months)', branded:640, generic:72, saved:568 },
+  { med:'Omeprazole (1 month)', branded:270, generic:30, saved:240 },
+  { med:'Cetirizine (2 packs)', branded:88, generic:12, saved:76 },
+  { med:'Azithromycin (1 course)', branded:285, generic:42, saved:243 },
+];
+
+let currentCategory = 'all';
+let currentStoreStatus = 'all';
+let selectedMedId = null;
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if(tab==='search') renderSearch('');
+  if(tab==='stores') renderStores();
+  if(tab==='reminders') renderReminders();
+  if(tab==='savings') renderSavings();
+}
+
+// ============================================================
+// FUZZY SEARCH
+// ============================================================
+function fuzzyMatch(str, query) {
+  str = str.toLowerCase(); query = query.toLowerCase();
+  if(str.includes(query)) return true;
+  // Simple transposition/typo tolerance
+  if(query.length > 3) {
+    for(let i=0; i<query.length-1; i++) {
+      const swapped = query.slice(0,i) + query[i+1] + query[i] + query.slice(i+2);
+      if(str.includes(swapped)) return true;
+    }
+    // Allow 1 char off
+    for(let i=0; i<query.length; i++) {
+      const deleted = query.slice(0,i) + query.slice(i+1);
+      if(deleted.length>2 && str.includes(deleted)) return true;
+    }
+  }
+  return false;
+}
+
+function handleSearch() {
+  const q = document.getElementById('searchInput').value;
+  renderSearch(q);
+}
+
+function renderSearch(query) {
+  const container = document.getElementById('searchResults');
+  let filtered = medicines.filter(m => {
+    const catMatch = currentCategory === 'all' || m.category === currentCategory;
+    if(!query) return catMatch;
+    return catMatch && (
+      fuzzyMatch(m.brand, query) || fuzzyMatch(m.generic, query) || fuzzyMatch(m.salt, query)
+    );
+  });
+
+  if(filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No medicines found</p><small>Try a different name or check spelling</small></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(m => {
+    const saving = m.brandPrice - m.genericPrice;
+    const pct = Math.round(saving/m.brandPrice*100);
+    return `<div class="medicine-card ${selectedMedId===m.id?'selected':''}" onclick="showDetail(${m.id})">
+      <div class="med-name">💊 ${m.brand}</div>
+      <div class="med-generic">Generic: ${m.generic}</div>
+      <div class="price-row">
+        <span class="price-badge price-branded">₹${m.brandPrice}</span>
+        <span class="vs-arrow">→</span>
+        <span class="price-badge price-generic">₹${m.genericPrice}</span>
+        <span class="savings-badge">Save ${pct}%</span>
+      </div>
+      <div class="med-category">🩺 ${m.uses} &nbsp;|&nbsp; ${m.category.charAt(0).toUpperCase()+m.category.slice(1)}</div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(id) {
+  selectedMedId = id;
+  const m = medicines.find(x=>x.id===id);
+  const saving = m.brandPrice - m.genericPrice;
+  const pct = Math.round(saving/m.brandPrice*100);
+  const panel = document.getElementById('detailPanel');
+  panel.classList.add('show');
+  panel.innerHTML = `
+    <div class="detail-title">📋 ${m.brand} → ${m.generic}</div>
+    <div class="detail-row"><span class="detail-label">Active Salt</span><span class="detail-val">${m.salt}</span></div>
+    <div class="detail-row"><span class="detail-label">Uses</span><span class="detail-val">${m.uses}</span></div>
+    <div class="detail-row"><span class="detail-label">Branded Price (per strip)</span><span class="detail-val" style="color:var(--red)">₹${m.brandPrice}</span></div>
+    <div class="detail-row"><span class="detail-label">Generic Price (per strip)</span><span class="detail-val" style="color:var(--green)">₹${m.genericPrice}</span></div>
+    <div class="detail-row"><span class="detail-label">You Save per Strip</span><span class="detail-val" style="color:var(--saffron)">₹${saving} (${pct}%)</span></div>
+    <div class="detail-row"><span class="detail-label">Annual Savings (1 strip/month)</span><span class="detail-val" style="color:var(--green)">₹${saving*12}</span></div>
+    <div class="big-savings">
+      <div class="amount">₹${saving}</div>
+      <div class="label">saved per strip by switching to generic</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="submit-btn" style="flex:1;padding:10px" onclick="switchTab('stores');showToast('Finding nearby stores...')">📍 Find Stores</button>
+      <button class="submit-btn" style="flex:1;padding:10px;background:var(--saffron)" onclick="quickAddReminder('${m.generic}')">⏰ Set Reminder</button>
+    </div>
+  `;
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  renderSearch(document.getElementById('searchInput').value);
+}
+
+function filterCategory(cat, el) {
+  currentCategory = cat;
+  document.querySelectorAll('#categoryChips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderSearch(document.getElementById('searchInput').value);
+}
+
+// ============================================================
+// STORES
+// ============================================================
+function renderStores(filterFn) {
+  const q = (document.getElementById('storeSearch')||{}).value||'';
+  let list = stores.filter(s => {
+    if(q && !s.name.toLowerCase().includes(q.toLowerCase()) && !s.addr.toLowerCase().includes(q.toLowerCase())) return false;
+    if(currentStoreStatus==='open') return s.open;
+    if(currentStoreStatus==='nearby') return parseFloat(s.dist)<3;
+    return true;
+  });
+  document.getElementById('storeCount').textContent = list.length + ' found';
+  document.getElementById('storeList').innerHTML = list.map(s => `
+    <div class="store-card" onclick="showToast('Calling ${s.name}...')">
+      <div class="store-icon">🏥</div>
+      <div style="flex:1">
+        <div class="store-name">${s.name}</div>
+        <div class="store-addr">${s.addr}</div>
+        <div class="store-meta">
+          <span class="${s.open?'badge-open':'badge-closed'}">${s.open?'✓ Open Now':'✗ Closed'}</span>
+          <span class="badge-dist">📍 ${s.dist}</span>
+          <span style="font-size:11px;color:var(--muted)">⏱ ${s.time}</span>
+        </div>
+        <div class="stock-row">
+          <div class="stock-dot ${s.open?'in-stock':'out-stock'}"></div>
+          <span class="stock-label">${s.inStock.slice(0,3).join(', ')}${s.inStock.length>3?'...':''} available</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterStores() { renderStores(); }
+function filterStoreStatus(status, el) {
+  currentStoreStatus = status;
+  document.querySelectorAll('#screen-stores .chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderStores();
+}
+
+// ============================================================
+// REMINDERS
+// ============================================================
+let userReminders = [...reminders];
+
+function renderReminders() {
+  document.getElementById('reminderList').innerHTML = userReminders.map(r => {
+    const lowQty = r.qty <= 7;
+    return `<div class="reminder-card ${r.status==='missed'?'missed':r.status==='upcoming'?'upcoming':''}">
+      <div class="reminder-header">
+        <div>
+          <div class="reminder-med">💊 ${r.med}</div>
+          <div class="reminder-detail">${r.dose} · ${r.freq}</div>
+        </div>
+        <div>
+          <div class="reminder-time">${r.time}</div>
+        </div>
+      </div>
+      <div class="reminder-pills">
+        <span class="reminder-tag tag-daily">${r.freq}</span>
+        <span class="reminder-tag tag-streak">🔥 ${r.streak} day streak</span>
+        ${lowQty ? `<span class="reminder-tag tag-refill">⚠️ Refill: ${r.qty} left</span>` : `<span class="reminder-tag" style="background:#f0f0f0;color:var(--muted)">${r.qty} tablets left</span>`}
+        ${r.done ? `<span class="reminder-tag" style="background:var(--green-pale);color:var(--green)">✓ Taken</span>` : ''}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="check-btn ${r.done?'done':''}" onclick="markDone(${r.id})">${r.done?'✓ Taken':'Mark as Taken'}</button>
+        <button onclick="deleteReminder(${r.id})" style="background:var(--saffron-light);color:var(--saffron);border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif">Skip</button>
+        <button onclick="deleteReminder(${r.id})" style="margin-left:auto;background:#fce8e8;color:var(--red);border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer">🗑</button>
+      </div>
+    </div>`;
+  }).join('') || `<div class="empty-state"><div class="empty-icon">⏰</div><p>No reminders set</p><small>Add your first medicine reminder above</small></div>`;
+}
+
+function markDone(id) {
+  const r = userReminders.find(x=>x.id===id);
+  if(r && !r.done) { r.done=true; r.streak++; r.qty = Math.max(0, r.qty-1); renderReminders(); showToast('✅ Marked as taken!'); }
+}
+function deleteReminder(id) {
+  userReminders = userReminders.filter(x=>x.id!==id);
+  renderReminders(); showToast('Reminder removed.');
+}
+function toggleAddForm() {
+  const f = document.getElementById('addForm');
+  f.classList.toggle('show');
+}
+function addReminder() {
+  const med = document.getElementById('r-med').value.trim();
+  const time = document.getElementById('r-time').value;
+  const freq = document.getElementById('r-freq').value;
+  const qty = parseInt(document.getElementById('r-qty').value)||30;
+  const dose = document.getElementById('r-dose').value||'1 tablet';
+  if(!med){showToast('Please enter a medicine name'); return;}
+  userReminders.unshift({ id:Date.now(), med, time, freq, dose, qty, streak:0, done:false, status:'active' });
+  document.getElementById('r-med').value='';
+  document.getElementById('r-qty').value='';
+  document.getElementById('addForm').classList.remove('show');
+  renderReminders(); showToast('⏰ Reminder set for '+med+'!');
+}
+function quickAddReminder(medName) {
+  switchTab('reminders');
+  document.getElementById('r-med').value = medName;
+  document.getElementById('addForm').classList.add('show');
+  showToast('Fill in timing details below');
+}
+
+// ============================================================
+// SAVINGS
+// ============================================================
+function renderSavings() {
+  document.getElementById('savingsHistory').innerHTML = savingsHistory.map(s => `
+    <div class="store-card">
+      <div class="store-icon" style="background:var(--green-pale)">💊</div>
+      <div style="flex:1">
+        <div class="store-name">${s.med}</div>
+        <div class="store-meta" style="margin-top:4px">
+          <span class="price-badge price-branded" style="padding:3px 8px;font-size:12px">₹${s.branded}</span>
+          <span style="font-size:12px;color:var(--muted)">→</span>
+          <span class="price-badge price-generic" style="padding:3px 8px;font-size:12px">₹${s.generic}</span>
+          <span class="savings-badge" style="padding:3px 8px;font-size:12px">Saved ₹${s.saved}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderSearch('');
+renderStores();
+renderReminders();
+renderSavings();
+</script>
+</body>
+</html>
